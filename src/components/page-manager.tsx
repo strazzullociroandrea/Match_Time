@@ -14,6 +14,7 @@ export const PageManager = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [lastUpdate, setLastUpdate] = useState<string | null>(null);
+    const [isFinished, setIsFinished] = useState(false);
 
     const fetchMatches = async () => {
         try {
@@ -102,6 +103,8 @@ export const PageManager = () => {
         dividedPerMonth[month].push(match);
     });
 
+    setIsFinished(matches.every(match => match.status === "Conclusa" || match.status === "Non definita"));
+
     return (
         <>
             <Navbar/>
@@ -160,6 +163,38 @@ export const PageManager = () => {
                             <Match match={firstMatchNear} key={firstMatchNear.id}/>
                         </div>
                     )}
+                    {
+                        isFinished && (
+                            <div className="container mx-auto -mt-24 p-5 relative z-10">
+                                <Card
+                                    className="group relative flex flex-col md:flex-row items-center justify-between gap-4 md:gap-6 rounded-2xl bg-card p-5 sm:p-6 transition-all duration-300 hover:shadow-lg hover:border-red-500/30 border-border/80 w-full overflow-hidden shadow-sm">
+                                    <div className="flex items-start sm:items-center gap-4 w-full min-w-0">
+                                        <div
+                                            className="w-12 h-12 rounded-2xl bg-red-500/10 text-red-600 flex items-center justify-center shrink-0 border border-red-500/20 mt-0.5 sm:mt-0">
+                                            <AlertCircle className="w-6 h-6"/>
+                                        </div>
+                                        <div className="flex-1 min-w-0 flex flex-col gap-1.5">
+                                            <Badge variant="outline"
+                                                   className="text-[10px] sm:text-xs py-0.5 px-2.5 font-semibold rounded-full border bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20 w-fit">
+                                                Partite terminate o non programmate
+                                            </Badge>
+                                            <div className="space-y-1">
+                                                <p className="text-xs sm:text-sm font-medium text-foreground/90 leading-relaxed">
+                                                    Tutte le partite della stagione sportiva corrente sono terminate o non
+                                                    sono state programmate. Per visualizzare le partite della prossima
+                                                    stagione, attendi l'aggiornamento dei dati da parte del comitato.
+                                                </p>
+                                                <p className="text-[11px] sm:text-xs text-muted-foreground leading-relaxed">
+                                                    Se credi si tratti di un errore, contatta la segreteria comunicando il
+                                                    codice <span className="font-bold text-foreground font-mono">00D1</span>.
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </Card>
+                            </div>
+                        )
+                    }
                     <div className="container mx-auto p-5 mt-8 mb-12">
                         <div
                             className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-8 border-b border-border/60 pb-4">
