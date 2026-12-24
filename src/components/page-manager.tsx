@@ -6,7 +6,7 @@ import { Navbar } from "@/components/navbar";
 import { Hero } from "@/components/hero";
 import { Card } from "@/components/ui/card.tsx";
 import { Badge } from "@/components/ui/badge";
-import { AlertCircle, CalendarDays, Clock, Code2, Info } from "lucide-react";
+import {AlertCircle, CalendarCheck, CalendarDays, Clock, Code2, Info} from "lucide-react";
 import { Match } from "@/components/match.tsx";
 import { Spinner } from "@/components/ui/spinner";
 
@@ -211,36 +211,40 @@ export const PageManager = () => {
             ) : (
                 <>
                     <div className="container mx-auto -mt-24 p-5 relative z-10 space-y-4">
-                        {firstMatchNear && <Match match={firstMatchNear} key={firstMatchNear.id} />}
+                        {!isFinished && firstMatchNear && <Match match={firstMatchNear} key={firstMatchNear.id} />}
 
                         {isFinished && (
-                            <Card className="group relative flex flex-col md:flex-row items-center justify-between gap-4 md:gap-6 rounded-2xl bg-card p-5 sm:p-6 transition-all duration-300 hover:shadow-lg hover:border-red-500/30 border-border/80 w-full overflow-hidden shadow-sm">
+                            <Card className="group relative flex flex-col md:flex-row items-center justify-between gap-4 md:gap-6 rounded-2xl bg-card p-5 sm:p-6 transition-all duration-300 hover:shadow-lg hover:border-primary/30 border-border/80 w-full overflow-hidden shadow-sm">
                                 <div className="flex items-start sm:items-center gap-4 w-full min-w-0">
-                                    <div className="w-12 h-12 rounded-2xl bg-red-500/10 text-red-600 flex items-center justify-center shrink-0 border border-red-500/20 mt-0.5 sm:mt-0">
-                                        <AlertCircle className="w-6 h-6" />
+                                    <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-primary/20 mt-0.5 sm:mt-0">
+                                        <CalendarCheck className="w-6 h-6" />
                                     </div>
                                     <div className="flex-1 min-w-0 flex flex-col gap-1.5">
                                         <Badge
                                             variant="outline"
-                                            className="text-[10px] sm:text-xs py-0.5 px-2.5 font-semibold rounded-full border bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20 w-fit"
+                                            className="text-[10px] sm:text-xs py-0.5 px-2.5 font-semibold rounded-full border bg-primary/10 text-primary border-primary/20 w-fit"
                                         >
-                                            Partite terminate o non programmate
+                                            Stagione conclusa
                                         </Badge>
                                         <div className="space-y-1">
-                                            <p className="text-xs sm:text-sm font-medium text-foreground/90 leading-relaxed">
-                                                Tutte le partite della stagione sportiva corrente sono terminate o non
-                                                sono state programmate. Per visualizzare le partite della prossima
-                                                stagione, attendi l&apos;aggiornamento dei dati da parte del comitato.
+                                            <p className="text-sm sm:text-base font-bold text-foreground tracking-tight">
+                                                Non ci sono prossime partite in programma
                                             </p>
-                                            <p className="text-[11px] sm:text-xs text-muted-foreground leading-relaxed">
-                                                Se credi si tratti di un errore, contatta la segreteria comunicando il
-                                                codice <span className="font-bold text-foreground font-mono">00D1</span>.
+                                            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                                                Tutte le gare della stagione corrente risultano terminate o ancora da
+                                                definire. In attesa dei nuovi aggiornamenti dal comitato, puoi comunque
+                                                consultare lo storico delle partite qui sotto.
+                                            </p>
+                                            <p className="text-[11px] sm:text-xs text-muted-foreground/80 leading-relaxed pt-0.5">
+                                                Se ritieni ci sia un errore, contatta la segreteria indicando il codice{" "}
+                                                <span className="font-bold text-foreground font-mono">00D2</span>.
                                             </p>
                                         </div>
                                     </div>
                                 </div>
                             </Card>
                         )}
+
                     </div>
 
                     <div className="container mx-auto p-5 mt-8 mb-12">
