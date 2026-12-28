@@ -1,22 +1,50 @@
 import {Card} from "@/components/ui/card";
 import {Badge} from "@/components/ui/badge";
-import {MapPin, ChevronRight, Calendar, Clock, Check, Copy} from "lucide-react";
+import {MapPin, ChevronRight, Calendar, Clock, Check, Copy, Trophy, Home, Plane} from "lucide-react";
 import {getNavigationLink} from "@/lib/get-navigation-link.ts";
 import type {MatchSchema} from "@/types/match-schema.ts";
 import {useState} from "react";
+import {Button} from "@/components/ui/button";
+
+const STATUS_STYLES: Record<string, string> = {
+    "In programma": "bg-blue-500/10 text-blue-600 border-blue-500/20 dark:text-blue-400",
+    "Prossima": "bg-amber-500/10 text-amber-700 border-amber-500/30 dark:text-amber-300",
+    "Disputata": "bg-emerald-500/10 text-emerald-600 border-emerald-500/20 dark:text-emerald-400",
+    "Conclusa": "bg-muted text-muted-foreground border-border/80",
+    "Rinviata": "bg-orange-500/10 text-orange-700 border-orange-500/25 dark:text-orange-300",
+    "Non definita": "bg-muted text-muted-foreground border-border",
+};
 
 export const Match = ({match}: { match: MatchSchema }) => {
-
     const [copied, setCopied] = useState(false);
 
-    const isConcluso = match.status === "Conclusa";
+    const isConclusa = match.status === "Conclusa";
+    const isProssima = match.status === "Prossima";
+
+    const normalizedPlace = match.place?.trim() ?? "";
+    const hasValidPlace =
+        normalizedPlace.length > 0 &&
+        !["luogo da definire", "indirizzo non disponibile", "da definire"].includes(
+            normalizedPlace.toLowerCase()
+        );
+
+    const canNavigate = hasValidPlace && !isConclusa;
+
+    const hasScore =
+        isConclusa &&
+        typeof match.puntiHome === "number" &&
+        typeof match.puntiGuest === "number" &&
+        (match.puntiHome > 0 || match.puntiGuest > 0);
+
+    const homeWon = isConclusa && (match.puntiHome ?? 0) > (match.puntiGuest ?? 0);
+    const guestWon = isConclusa && (match.puntiGuest ?? 0) > (match.puntiHome ?? 0);
 
     const handleCopyAddress = async (e: React.MouseEvent) => {
         e.preventDefault();
-        if (!match.place) return;
+        if (!hasValidPlace) return;
 
         try {
-            await navigator.clipboard.writeText(match.place);
+            await navigator.clipboard.writeText(normalizedPlace);
             setCopied(true);
             setTimeout(() => setCopied(false), 2000);
         } catch (err) {
@@ -24,121 +52,202 @@ export const Match = ({match}: { match: MatchSchema }) => {
         }
     };
 
-    const statusColors: Record<string, string> = {
-        "In programma": "bg-blue-500/10 text-blue-600 border-blue-500/20 dark:text-blue-400",
-        "Prossima": "bg-amber-500/10 text-amber-600 border-amber-500/20 dark:text-amber-400",
-        "Disputata": "bg-emerald-500/10 text-emerald-600 border-emerald-500/20 dark:text-emerald-400",
-        "Conclusa": "bg-red-500/10 text-red-600 border-red-500/20 dark:text-red-400",
-        "Non definita": "bg-muted text-muted-foreground border-border",
-    };
-
     return (
         <Card
-            key={`${match.id}-calendar`}
-            className={`group relative flex flex-col md:flex-row items-stretch justify-between gap-4 md:gap-6 rounded-2xl bg-card p-4 sm:p-5 transition-all duration-300 border-border/80 w-full overflow-hidden ${
-                isConcluso
-                    ? "opacity-75 bg-muted/20 hover:opacity-90"
-                    : "hover:shadow-lg hover:border-primary/40"
+            className={`group relative flex flex-col md:flex-row items-stretch justify-between gap-4 md:gap-6 rounded-2xl bg-card p-4 sm:p-5 transition-all duration-300 w-full overflow-hidden ${
+                isProssima
+                    ? "border-amber-500/40 ring-1 ring-amber-500/20 shadow-md hover:shadow-xl hover:border-amber-500/60"
+                    : isConclusa
+                        ? "border-border/60 opacity-80 bg-muted/20 hover:opacity-95"
+                        : "border-border/80 hover:shadow-lg hover:border-primary/40"
             }`}
         >
             <div
+                aria-hidden="true"
+                className={`hidden md:block absolute left-0 top-3 bottom-3 w-1 rounded-r-full ${
+                    isProssima
+                        ? "bg-amber-500"
+                        : isConclusa
+                            ? "bg-border"
+                            : "bg-primary/50"
+                }`}
+            />
+
+            <div
                 className={`flex md:flex-col items-center justify-between md:justify-center border rounded-xl p-3 md:py-3 md:px-4 shrink-0 md:w-36 gap-2 ${
-                    isConcluso
-                        ? "bg-muted/20 border-border/40 text-muted-foreground"
-                        : "bg-muted/40 md:bg-primary/3 border-border/60 md:border-primary/10"
-                }`}>
+                    isProssima
+                        ? "bg-amber-500/8 border-amber-500/20"
+                        : isConclusa
+                            ? "bg-muted/30 border-border/50 text-muted-foreground"
+                            : "bg-muted/40 md:bg-primary/5 border-border/60 md:border-primary/15"
+                }`}
+            >
                 <div className="flex items-center gap-1.5 md:flex-col md:gap-0.5 text-center">
                     <Clock
-                        className={`w-3.5 h-3.5 md:hidden ${isConcluso ? "text-muted-foreground" : "text-primary"}`}/>
+                        className={`w-3.5 h-3.5 md:hidden ${
+                            isProssima
+                                ? "text-amber-600 dark:text-amber-400"
+                                : isConclusa
+                                    ? "text-muted-foreground"
+                                    : "text-primary"
+                        }`}
+                    />
                     <span
-                        className={`text-xl md:text-2xl font-black tracking-tight leading-none ${
-                            isConcluso ? "text-muted-foreground" : "text-foreground md:text-primary"
-                        }`}>
-                        {match.hour ?? "--:--"}
-                    </span>
+                        className={`text-xl md:text-2xl font-black tracking-tight leading-none tabular-nums ${
+                            isProssima
+                                ? "text-amber-700 dark:text-amber-300"
+                                : isConclusa
+                                    ? "text-muted-foreground"
+                                    : "text-foreground md:text-primary"
+                        }`}
+                    >
+						{match.hour || "--:--"}
+					</span>
                 </div>
-                <div className="h-3 w-px bg-border md:hidden"></div>
+
+                <div className="h-3 w-px bg-border md:hidden"/>
+
                 <div className="flex items-center gap-1.5 md:flex-col text-center">
                     <Calendar className="w-3.5 h-3.5 text-muted-foreground md:hidden"/>
                     <span
-                        className="text-xs md:text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
-                        {match.date ?? "Non disponibile"}
-                    </span>
+                        className="text-xs md:text-[11px] font-semibold text-muted-foreground uppercase tracking-wider tabular-nums">
+						{match.date || "Da definire"}
+					</span>
                 </div>
             </div>
 
             <div className="flex-1 min-w-0 flex flex-col justify-between gap-3">
-                <div className="flex flex-col gap-2">
-                    <div className="flex justify-start">
+                <div className="flex flex-col gap-2.5">
+                    <div className="flex flex-wrap items-center gap-2">
                         <Badge
                             variant="outline"
-                            className={`text-[10px] sm:text-xs py-0.5 px-2.5 font-semibold rounded-full border ${statusColors[match.status] || statusColors["Non definita"]}`}
+                            className={`text-[10px] sm:text-xs py-0.5 px-2.5 font-semibold rounded-full border ${
+                                STATUS_STYLES[match.status] ?? STATUS_STYLES["Non definita"]
+                            }`}
                         >
                             {match.status}
                         </Badge>
                     </div>
 
-                    <div className="flex items-center justify-between md:justify-start gap-2 sm:gap-4 w-full pt-1">
-                        <span
-                            className={`text-sm sm:text-base font-extrabold truncate text-left flex-1 ${isConcluso ? "text-muted-foreground" : "text-foreground"}`}>
-                            {match.home}
-                        </span>
+                    <div className="flex items-center justify-between gap-2 sm:gap-4 w-full pt-0.5">
+                        <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                            {homeWon && <Trophy className="w-3.5 h-3.5 text-amber-500 shrink-0"/>}
+                            <span
+                                className={`text-sm sm:text-base truncate text-left ${
+                                    homeWon
+                                        ? "font-black text-foreground"
+                                        : isConclusa
+                                            ? "font-semibold text-muted-foreground"
+                                            : "font-extrabold text-foreground"
+                                }`}
+                            >
+								{match.home}
+							</span>
+                        </div>
 
-                        <span
-                            className={`text-[10px] font-black px-2 py-0.5 rounded-md uppercase tracking-widest shrink-0 border ${
-                                isConcluso
-                                    ? "bg-muted text-muted-foreground border-border"
-                                    : "bg-primary/10 text-primary border-primary/20"
-                            }`}>
-                            VS
-                        </span>
+                        {hasScore ? (
+                            <div
+                                className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-muted border border-border/80 shrink-0 tabular-nums">
+								<span
+                                    className={`text-xs sm:text-sm font-black ${
+                                        homeWon ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground"
+                                    }`}
+                                >
+									{match.puntiHome}
+								</span>
+                                <span className="text-[10px] text-muted-foreground font-bold">-</span>
+                                <span
+                                    className={`text-xs sm:text-sm font-black ${
+                                        guestWon ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground"
+                                    }`}
+                                >
+									{match.puntiGuest}
+								</span>
+                            </div>
+                        ) : (
+                            <span
+                                className={`text-[10px] font-black px-2 py-0.5 rounded-md uppercase tracking-widest shrink-0 border ${
+                                    isProssima
+                                        ? "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30"
+                                        : isConclusa
+                                            ? "bg-muted text-muted-foreground border-border"
+                                            : "bg-primary/10 text-primary border-primary/20"
+                                }`}
+                            >
+								VS
+							</span>
+                        )}
 
-                        <span
-                            className={`text-sm sm:text-base font-extrabold truncate text-right flex-1 ${isConcluso ? "text-muted-foreground" : "text-foreground"}`}>
-                            {match.guest}
-                        </span>
+                        <div className="flex items-center justify-end gap-1.5 min-w-0 flex-1">
+							<span
+                                className={`text-sm sm:text-base truncate text-right ${
+                                    guestWon
+                                        ? "font-black text-foreground"
+                                        : isConclusa
+                                            ? "font-semibold text-muted-foreground"
+                                            : "font-extrabold text-foreground"
+                                }`}
+                            >
+								{match.guest}
+							</span>
+                            {guestWon && <Trophy className="w-3.5 h-3.5 text-amber-500 shrink-0"/>}
+                        </div>
                     </div>
                 </div>
 
-                <div className="flex items-center gap-2 text-muted-foreground/90 pt-1 border-t border-border/40">
-                    <MapPin className={`w-4 h-4 shrink-0 ${isConcluso ? "text-muted-foreground" : "text-primary"}`}/>
+                <div className="flex items-center gap-2 text-muted-foreground/90 pt-2 border-t border-border/40">
+                    <MapPin
+                        className={`w-4 h-4 shrink-0 ${
+                            isProssima
+                                ? "text-amber-600 dark:text-amber-400"
+                                : isConclusa
+                                    ? "text-muted-foreground"
+                                    : "text-primary"
+                        }`}
+                    />
                     <span className="text-xs font-medium truncate leading-relaxed">
-                        {match.place ?? "Indirizzo non disponibile"}
-                    </span>
+						{hasValidPlace ? normalizedPlace : "Luogo da definire"}
+					</span>
                 </div>
             </div>
 
             <div
                 className="flex items-center justify-center gap-2 pt-2 md:pt-0 border-t md:border-t-0 md:pl-2 shrink-0">
-                <button
+                <Button
                     type="button"
                     onClick={handleCopyAddress}
-                    disabled={!match.place || isConcluso}
-                    title="Copia indirizzo"
-                    className={`flex items-center justify-center p-2.5 rounded-xl transition-all duration-200 ${
-                        match.place && !isConcluso
-                            ? "cursor-pointer  bg-secondary/60 text-secondary-foreground hover:bg-secondary font-semibold shadow-xs"
+                    disabled={!hasValidPlace || isConclusa}
+                    title={copied ? "Indirizzo copiato" : "Copia indirizzo"}
+                    aria-label={copied ? "Indirizzo copiato" : "Copia indirizzo"}
+                    className={`flex items-center justify-center p-4 rounded-xl transition-all duration-200 ${
+                        hasValidPlace
+                            ? "cursor-pointer bg-secondary/70 text-secondary-foreground hover:bg-secondary shadow-xs"
                             : "bg-secondary/30 text-muted-foreground/40 cursor-not-allowed opacity-50"
                     }`}
                 >
-                    {copied ? <Check className="w-4 h-4 text-emerald-600"/> : <Copy className="w-4 h-4"/>}
-                </button>
+                    {copied ? <Check className="w-4 h-4 text-emerald-600 p-2"/> : <Copy className="w-4 h-4"/>}
+                </Button>
 
-                <a
-                    href={!match.place || isConcluso ? undefined : getNavigationLink(match.place)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-disabled={!match.place || isConcluso}
-                    className={`w-full md:w-auto flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl transition-all duration-200 ${
-                        match.place && !isConcluso
-                            ? "bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground font-semibold shadow-sm hover:shadow"
-                            : "bg-secondary/50 text-muted-foreground/60 cursor-not-allowed opacity-50 font-medium"
-                    }`}
-                >
-                    <span className="text-xs">Apri Navigatore</span>
-                    <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5"/>
-                </a>
+                {canNavigate ? (
+                    <a
+                        href={getNavigationLink(normalizedPlace)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full md:w-auto flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl transition-all duration-200 bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground font-semibold shadow-sm hover:shadow"
+                    >
+                        <span className="text-xs">Apri Navigatore</span>
+                        <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5"/>
+                    </a>
+                ) : (
+                    <span
+                        aria-disabled="true"
+                        className="w-full md:w-auto flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-secondary/40 text-muted-foreground/60 cursor-not-allowed opacity-60 font-medium select-none"
+                    >
+						<span className="text-xs">Apri Navigatore</span>
+						<ChevronRight className="w-4 h-4"/>
+					</span>
+                )}
             </div>
         </Card>
-    )
-}
+    );
+};
