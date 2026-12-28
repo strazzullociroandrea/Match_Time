@@ -1,4 +1,6 @@
 export interface MatchSchema {
+    puntiGuest: number;
+    puntiHome: number;
     day: string,
     number: string,
     category: string,
@@ -9,5 +11,5 @@ export interface MatchSchema {
     guest: string,
     place: string,
     isHome: boolean,
-    status: "In programma" | "Prossima" | "Conclusa" | "Non definita"
+    status: "In programma" | "Prossima" | "Conclusa" | "Rinviata" | "Non definita"
 }
